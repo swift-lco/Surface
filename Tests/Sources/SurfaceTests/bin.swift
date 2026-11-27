@@ -1,0 +1,28 @@
+import Foundation
+import Testing
+
+@main
+enum SurfaceTestCLI {
+    static func main() async {
+        let output = ClosureTestTextOutput { text in
+            FileHandle.standardOutput.write(Data(text.utf8))
+        }
+        let reporter = PlainTextTestReporter(
+            verbose: CommandLine.arguments.contains("--verbose"),
+            output: output
+        )
+        let suites = [
+            NavigationGrammarTests.suite,
+            ListControlTests.suite,
+            QuestionTests.suite,
+        ]
+        var failed = false
+
+        for suite in suites {
+            let result = await TestRunner.run(suite, sink: reporter)
+            failed = failed || result.isFailure
+        }
+
+        Foundation.exit(failed ? 1 : 0)
+    }
+}

@@ -1,0 +1,36 @@
+// swift-tools-version: 6.3
+
+import PackageDescription
+
+let package = Package(
+    name: "Surface",
+    platforms: [
+        .macOS(.v13),
+    ],
+    products: [
+        .library(
+            name: "Surface",
+            targets: [
+                "Surface",
+            ]
+        ),
+    ],
+    dependencies: [
+        .package(
+            url: "https://github.com/swift-lco/Schema.git",
+            branch: "master"
+        ),
+    ],
+    targets: [
+        .target(
+            name: "Surface",
+            dependencies: [
+                .product(
+                    name: "Schema",
+                    package: "Schema"
+                ),
+            ]
+        ),
+    ],
+    swiftLanguageModes: [.v6]
+)
