@@ -247,6 +247,53 @@ public extension SurfaceChoice {
             self.metadata = metadata
         }
 
+        private enum CodingKeys: String, CodingKey {
+            case id
+            case label
+            case value
+            case description
+            case isDefault
+            case isDestructive
+            case metadata
+        }
+
+        public init(
+            from decoder: any Decoder
+        ) throws {
+            let container = try decoder.container(
+                keyedBy: CodingKeys.self
+            )
+
+            id = try container.decode(
+                String.self,
+                forKey: .id
+            )
+            label = try container.decode(
+                String.self,
+                forKey: .label
+            )
+            value = try container.decode(
+                String.self,
+                forKey: .value
+            )
+            description = try container.decodeIfPresent(
+                String.self,
+                forKey: .description
+            )
+            isDefault = try container.decodeIfPresent(
+                Bool.self,
+                forKey: .isDefault
+            ) ?? false
+            isDestructive = try container.decodeIfPresent(
+                Bool.self,
+                forKey: .isDestructive
+            ) ?? false
+            metadata = try container.decodeIfPresent(
+                [String: String].self,
+                forKey: .metadata
+            ) ?? [:]
+        }
+
         public static var jsonschema: JSONSchema {
             JSONSchema.object(description: "One semantic option that may be presented to the user.") {
                 JSONSchema.Property(
@@ -276,20 +323,20 @@ public extension SurfaceChoice {
                 JSONSchema.Property(
                     name: "isDefault",
                     schema: Bool.jsonschema,
-                    required: true,
-                    description: "Whether this option should initially be selected."
+                    required: false,
+                    description: "Whether this option should initially be selected. False when omitted."
                 )
                 JSONSchema.Property(
                     name: "isDestructive",
                     schema: Bool.jsonschema,
-                    required: true,
-                    description: "Whether selecting this option represents a destructive action."
+                    required: false,
+                    description: "Whether selecting this option represents a destructive action. False when omitted."
                 )
                 JSONSchema.Property(
                     name: "metadata",
                     schema: [String: String].jsonschema,
-                    required: true,
-                    description: "Additional application-defined metadata."
+                    required: false,
+                    description: "Additional application-defined metadata. Empty when omitted."
                 )
             }
         }
@@ -313,6 +360,28 @@ public extension SurfaceChoice {
         ) {
             self.selected = selected
             self.custom = custom
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case selected
+            case custom
+        }
+
+        public init(
+            from decoder: any Decoder
+        ) throws {
+            let container = try decoder.container(
+                keyedBy: CodingKeys.self
+            )
+
+            selected = try container.decodeIfPresent(
+                [String].self,
+                forKey: .selected
+            ) ?? []
+            custom = try container.decodeIfPresent(
+                String.self,
+                forKey: .custom
+            )
         }
 
         public static func option(

@@ -217,6 +217,18 @@ enum QuestionTests {
 
             let answer = SurfaceAnswer.choice(.init(selected: ["a", "b"]))
             try Expect.equal(try roundTrip(answer), answer, "answer")
+
+            let bare = try JSONDecoder().decode(
+                SurfaceQuestion.self,
+                from: Data(#"{"kind":"choice","choice":{"options":[{"id":"a","label":"A","value":"a"}]}}"#.utf8)
+            )
+            try Expect.equal(bare, minimal, "option flags and metadata default")
+
+            let custom = try JSONDecoder().decode(
+                SurfaceAnswer.self,
+                from: Data(#"{"kind":"choice","choice":{"custom":"other"}}"#.utf8)
+            )
+            try Expect.equal(custom, .choice(.custom("other")), "selected defaults to empty")
         }
     }
 }
