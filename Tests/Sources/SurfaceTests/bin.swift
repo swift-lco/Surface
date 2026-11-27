@@ -13,6 +13,7 @@ enum SurfaceTestCLI {
         )
         let suites = [
             NavigationGrammarTests.suite,
+            BindingMapTests.suite,
             ListControlTests.suite,
             QuestionTests.suite,
         ]
