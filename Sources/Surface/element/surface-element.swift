@@ -388,17 +388,21 @@ public extension SurfaceElement {
     {
         public var id: SurfaceIdentifier
         public var title: String
+        /// What the action does, shown while it is current (or as help).
+        public var detail: String?
         public var role: SurfaceRole
         public var isEnabled: Bool
 
         public init(
             id: SurfaceIdentifier,
             title: String,
+            detail: String? = nil,
             role: SurfaceRole = .secondary,
             isEnabled: Bool = true
         ) {
             self.id = id
             self.title = title
+            self.detail = detail
             self.role = role
             self.isEnabled = isEnabled
         }

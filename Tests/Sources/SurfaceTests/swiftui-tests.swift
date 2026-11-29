@@ -29,6 +29,13 @@ enum SwiftUITests {
             _ = view.body
         }
         _ = SurfaceContentView(.code("let x = 1", language: "swift")).body
+        _ = SurfaceCardView(
+            .init(title: "Approve?", summary: "A write", tone: .warning, actions: .init(id: "actions", actions: [
+                .init(id: "approve", title: "Approve", detail: "Run it", role: .primary),
+                .init(id: "discard", title: "Discard", role: .destructive),
+            ])),
+            onAction: { _ in }
+        ).body
     }
 }
 #endif
