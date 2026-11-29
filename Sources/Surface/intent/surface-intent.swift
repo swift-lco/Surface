@@ -63,6 +63,14 @@ public extension SurfaceIntent {
         case moveRight
         case moveToStart
         case moveToEnd
+        /// To the start of the next word.
+        case moveWordForward
+        /// To the start of this word, or of the previous one.
+        case moveWordBackward
+        /// From the caret to the end of the text.
+        case deleteToEnd
+        /// From the caret to the start of the next word.
+        case deleteWordForward
         /// Replaces the whole text, with the caret at its end.
         case replace(String)
         case clear

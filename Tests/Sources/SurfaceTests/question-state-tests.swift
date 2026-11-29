@@ -127,6 +127,20 @@ enum QuestionStateTests {
             )
         }
 
+        Test("word motions and deletions") { _ in
+            var state = SurfaceTextInput.State(text: "alpha beta  gamma", cursorOffset: 0)
+            state.apply(.moveWordForward)
+            try Expect.equal(state.cursorOffset, 6, "next word")
+            state.apply(.moveWordForward)
+            try Expect.equal(state.cursorOffset, 12, "skips repeated spaces")
+            state.apply(.moveWordBackward)
+            try Expect.equal(state.cursorOffset, 6, "previous word")
+            state.apply(.deleteWordForward)
+            try Expect.equal(state.text, "alpha gamma", "delete word")
+            state.apply(.deleteToEnd)
+            try Expect.equal(state.text, "alpha ", "delete to end")
+        }
+
         Test("skip only when optional") { _ in
             var required = SurfaceQuestion.State(.text(.init()))
             try Expect.equal(required.apply(.skip), .refused(.requiredInputCannotBeSkipped), "required")

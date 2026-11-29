@@ -264,6 +264,18 @@ public extension SurfaceTextInput {
             case .moveToEnd:
                 return moveToEnd()
 
+            case .moveWordForward:
+                return move(to: nextWordStart())
+
+            case .moveWordBackward:
+                return move(to: previousWordStart())
+
+            case .deleteToEnd:
+                return delete(upTo: text.count)
+
+            case .deleteWordForward:
+                return delete(upTo: nextWordStart())
+
             case .replace(let value):
                 let changed = value != text || cursorOffset != value.count
                 replace(
@@ -276,6 +288,56 @@ public extension SurfaceTextInput {
                 clear()
                 return changed
             }
+        }
+
+        /// The offset of the next word's first character, or the end.
+        public func nextWordStart() -> Int {
+            let characters = Array(text)
+            var offset = cursorOffset
+            while offset < characters.count, !characters[offset].isWhitespace {
+                offset += 1
+            }
+            while offset < characters.count, characters[offset].isWhitespace {
+                offset += 1
+            }
+            return offset
+        }
+
+        /// The offset of this word's first character when inside it past the
+        /// start, else the previous word's.
+        public func previousWordStart() -> Int {
+            let characters = Array(text)
+            var offset = cursorOffset
+            while offset > 0, characters[offset - 1].isWhitespace {
+                offset -= 1
+            }
+            while offset > 0, !characters[offset - 1].isWhitespace {
+                offset -= 1
+            }
+            return offset
+        }
+
+        private mutating func move(
+            to offset: Int
+        ) -> Bool {
+            let target = min(max(0, offset), text.count)
+            guard target != cursorOffset else {
+                return false
+            }
+            cursorOffset = target
+            return true
+        }
+
+        /// Deletes from the caret up to `end`; the caret stays.
+        private mutating func delete(
+            upTo end: Int
+        ) -> Bool {
+            let end = min(max(cursorOffset, end), text.count)
+            guard end > cursorOffset else {
+                return false
+            }
+            text.removeSubrange(index(at: cursorOffset)..<index(at: end))
+            return true
         }
 
         private func index(
