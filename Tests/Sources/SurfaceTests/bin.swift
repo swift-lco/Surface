@@ -19,6 +19,7 @@ enum SurfaceTestCLI {
             InterpreterTests.suite,
             QuestionStateTests.suite,
             TreeStateTests.suite,
+            ElementTests.suite,
         ]
         var failed = false
 

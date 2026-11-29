@@ -14,6 +14,12 @@ let package = Package(
                 "Surface",
             ]
         ),
+        .library(
+            name: "SurfaceText",
+            targets: [
+                "SurfaceText",
+            ]
+        ),
     ],
     dependencies: [
         .package(
@@ -29,6 +35,12 @@ let package = Package(
                     name: "Schema",
                     package: "Schema"
                 ),
+            ]
+        ),
+        .target(
+            name: "SurfaceText",
+            dependencies: [
+                "Surface",
             ]
         ),
     ],
