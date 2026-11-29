@@ -16,6 +16,9 @@ enum SurfaceTestCLI {
             BindingMapTests.suite,
             ListControlTests.suite,
             QuestionTests.suite,
+            InterpreterTests.suite,
+            QuestionStateTests.suite,
+            TreeStateTests.suite,
         ]
         var failed = false
 

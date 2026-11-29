@@ -1,7 +1,7 @@
 import Foundation
 
 public extension SurfaceQuestion {
-    enum Error: Swift.Error, Sendable, LocalizedError, Equatable {
+    enum Error: Swift.Error, Sendable, LocalizedError, Hashable {
         case emptyPrompt
         case emptyChoices
         case duplicateChoiceID(String)

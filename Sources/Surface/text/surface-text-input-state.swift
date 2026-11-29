@@ -235,6 +235,49 @@ public extension SurfaceTextInput {
             cursorOffset = 0
         }
 
+        /// Applies one edit; `true` when the text or the caret moved.
+        @discardableResult
+        public mutating func apply(
+            _ edit: SurfaceIntent.TextEdit
+        ) -> Bool {
+            switch edit {
+            case .insert(let value):
+                return insert(
+                    value
+                )
+
+            case .deleteBackward:
+                return deleteBackward()
+
+            case .deleteForward:
+                return deleteForward()
+
+            case .moveLeft:
+                return moveLeft()
+
+            case .moveRight:
+                return moveRight()
+
+            case .moveToStart:
+                return moveToStart()
+
+            case .moveToEnd:
+                return moveToEnd()
+
+            case .replace(let value):
+                let changed = value != text || cursorOffset != value.count
+                replace(
+                    with: value
+                )
+                return changed
+
+            case .clear:
+                let changed = !text.isEmpty
+                clear()
+                return changed
+            }
+        }
+
         private func index(
             at offset: Int
         ) -> String.Index {

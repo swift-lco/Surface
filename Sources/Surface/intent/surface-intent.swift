@@ -1,6 +1,73 @@
-/// Device-independent requests that bindings produce and behaviour applies.
-/// A namespace for now; it becomes the intent enum when the interaction engine lands.
-public enum SurfaceIntent {}
+/// What input asks for, whatever device it came from. Bindings turn keys, pointer
+/// events, voice phrases and model calls into intents; every element's state
+/// applies intents only, so a choice answered by any peripheral obeys the same
+/// rules.
+public enum SurfaceIntent:
+    Sendable,
+    Codable,
+    Hashable
+{
+    /// Move the cursor, or scroll content that has none.
+    case navigate(Navigation)
+    /// Move focus between the elements of a surface.
+    case focus(Focus)
+    /// Flip the current item: select or deselect it, expand or collapse a node.
+    case toggle
+    /// Open the current node.
+    case expand
+    /// Close the current node, or move to its parent when it is closed.
+    case collapse
+    /// Act on the current item: choose the option, open the node, press the button.
+    case activate
+    /// Finish the element: answer the choice or the form as it stands.
+    case submit
+    /// Dismiss without answering.
+    case cancel
+    /// Decline an optional question; refused when the question is required.
+    case skip
+    /// Start typing a filter for the list or tree.
+    case find
+    /// Make the named item current, as a pointer press or a spoken name does.
+    case pick(SurfaceIdentifier)
+    /// Edit the text of the focused text input.
+    case edit(TextEdit)
+    /// Answer the whole question at once (a model, a script, a voice command).
+    case answer(SurfaceAnswer)
+}
+
+public extension SurfaceIntent {
+    /// Focus movement between elements: tab order, and into or out of a nested
+    /// element such as a form field or an overlay.
+    enum Focus:
+        String,
+        Sendable,
+        Codable,
+        Hashable
+    {
+        case next
+        case previous
+        case into
+        case out
+    }
+
+    /// One edit of a text input.
+    enum TextEdit:
+        Sendable,
+        Codable,
+        Hashable
+    {
+        case insert(String)
+        case deleteBackward
+        case deleteForward
+        case moveLeft
+        case moveRight
+        case moveToStart
+        case moveToEnd
+        /// Replaces the whole text, with the caret at its end.
+        case replace(String)
+        case clear
+    }
+}
 
 public extension SurfaceIntent {
     /// A view-independent navigation request: what a key or counted key sequence

@@ -226,6 +226,11 @@ public extension SurfaceChoice {
         /// Whether selecting this option represents a destructive action.
         public var isDestructive: Bool
 
+        /// What the option looks like or does, shown while it is current: a
+        /// mockup, code, a diff, a passage. A projection without room for it
+        /// shows it below the option or leaves it out.
+        public var preview: SurfaceContent?
+
         /// Additional application-defined metadata.
         public var metadata: [String: String]
 
@@ -236,6 +241,7 @@ public extension SurfaceChoice {
             description: String? = nil,
             isDefault: Bool = false,
             isDestructive: Bool = false,
+            preview: SurfaceContent? = nil,
             metadata: [String: String] = [:]
         ) {
             self.id = id
@@ -244,6 +250,7 @@ public extension SurfaceChoice {
             self.description = description
             self.isDefault = isDefault
             self.isDestructive = isDestructive
+            self.preview = preview
             self.metadata = metadata
         }
 
@@ -254,6 +261,7 @@ public extension SurfaceChoice {
             case description
             case isDefault
             case isDestructive
+            case preview
             case metadata
         }
 
@@ -288,6 +296,10 @@ public extension SurfaceChoice {
                 Bool.self,
                 forKey: .isDestructive
             ) ?? false
+            preview = try container.decodeIfPresent(
+                SurfaceContent.self,
+                forKey: .preview
+            )
             metadata = try container.decodeIfPresent(
                 [String: String].self,
                 forKey: .metadata
@@ -331,6 +343,12 @@ public extension SurfaceChoice {
                     schema: Bool.jsonschema,
                     required: false,
                     description: "Whether selecting this option represents a destructive action. False when omitted."
+                )
+                JSONSchema.Property(
+                    name: "preview",
+                    schema: SurfaceContent.jsonschema,
+                    required: false,
+                    description: "What the option looks like or does, shown while the option is current: a mockup (preformatted), code, a diff or prose. Use it when comparing options needs more than a label, such as layouts or code changes."
                 )
                 JSONSchema.Property(
                     name: "metadata",
