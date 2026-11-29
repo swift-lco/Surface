@@ -170,6 +170,11 @@ enum QuestionTests {
                 .form(.init(values: ["name": "Someone", "city": "Example"])),
                 "trimmed, default filled, optional omitted"
             )
+            try Expect.equal(
+                try question.refine(.form(.init(values: ["name": "Someone", "note": " "]))),
+                .form(.init(values: ["name": "Someone", "note": "", "city": "Example"])),
+                "an included optional field may be empty"
+            )
             try Expect.true(
                 throwsError(.missingRequiredField("name")) {
                     _ = try question.refine(.form(.init(values: [:])))

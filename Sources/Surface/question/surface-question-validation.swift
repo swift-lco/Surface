@@ -419,6 +419,14 @@ private extension SurfaceQuestion {
                 continue
             }
 
+            // An optional field left empty has no value to check.
+            if field.requirement == .optional,
+               rawValue.allSatisfy(\.isWhitespace)
+            {
+                values[field.id] = ""
+                continue
+            }
+
             values[field.id] = try text(
                 rawValue,
                 constraint: field.constraint
