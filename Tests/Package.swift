@@ -28,6 +28,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Surface", package: "Surface"),
                 .product(name: "SurfaceText", package: "Surface"),
+                .product(name: "SurfaceSwiftUI", package: "Surface"),
                 .product(name: "Testing", package: "Testing"),
             ]
         ),

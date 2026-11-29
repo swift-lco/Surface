@@ -20,6 +20,12 @@ let package = Package(
                 "SurfaceText",
             ]
         ),
+        .library(
+            name: "SurfaceSwiftUI",
+            targets: [
+                "SurfaceSwiftUI",
+            ]
+        ),
     ],
     dependencies: [
         .package(
@@ -39,6 +45,12 @@ let package = Package(
         ),
         .target(
             name: "SurfaceText",
+            dependencies: [
+                "Surface",
+            ]
+        ),
+        .target(
+            name: "SurfaceSwiftUI",
             dependencies: [
                 "Surface",
             ]

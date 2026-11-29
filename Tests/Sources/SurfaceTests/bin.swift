@@ -21,9 +21,14 @@ enum SurfaceTestCLI {
             TreeStateTests.suite,
             ElementTests.suite,
         ]
+        #if canImport(SwiftUI)
+        let platformSuites = [SwiftUITests.suite]
+        #else
+        let platformSuites: [TestSuite] = []
+        #endif
         var failed = false
 
-        for suite in suites {
+        for suite in suites + platformSuites {
             let result = await TestRunner.run(suite, sink: reporter)
             failed = failed || result.isFailure
         }
