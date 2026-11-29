@@ -46,6 +46,21 @@ public struct SurfaceSession:
         try update(root)
     }
 
+    /// A session over elements without trees (a question, a dialog of
+    /// actions), which cannot fail: only a tree's duplicate identifiers can.
+    public init(
+        question root: SurfaceElement
+    ) {
+        precondition(
+            !root.flattened.contains { $0.kind == .tree },
+            "SurfaceSession(question:) takes no trees; use init(_:)"
+        )
+        self.root = root
+        self.focus = SurfaceFocus.Ring(order: [])
+        // No tree, so updating cannot throw.
+        try? update(root)
+    }
+
     /// Replaces the elements. An element that keeps its identifier and kind
     /// keeps its state: a list or tree keeps its cursor on the same item, a
     /// question its answer so far unless the question itself changed.
