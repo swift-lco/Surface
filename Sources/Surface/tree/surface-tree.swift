@@ -58,29 +58,41 @@ public extension SurfaceTree {
         case duplicateIdentifier(SurfaceIdentifier)
     }
 
-    /// Scores how well `text` matches `query`; `nil` is no match, higher is
-    /// better. Siblings are ordered by their best score while filtering.
-    typealias Matcher = @Sendable (_ query: String, _ text: String) -> Int?
+    /// Scores every candidate for a query at once, so a ranking library can
+    /// score them against each other; a candidate left out does not match,
+    /// higher ranks first. Siblings are ordered by their best score while
+    /// filtering.
+    typealias Matcher = @Sendable (
+        _ query: String,
+        _ candidates: [(id: SurfaceIdentifier, text: String)]
+    ) -> [SurfaceIdentifier: Int]
 
     /// Case-insensitive, whitespace in the query ignored: a contiguous match
     /// scores by how early it starts, a scattered (subsequence) match scores 1.
-    static let defaultMatcher: Matcher = { query, text in
+    static let defaultMatcher: Matcher = { query, candidates in
         let needle = query.lowercased().filter { !$0.isWhitespace }
         guard !needle.isEmpty else {
-            return 0
+            return [:]
         }
-        let haystack = text.lowercased()
-        if let range = haystack.range(of: needle) {
-            return 1000 - haystack.distance(from: haystack.startIndex, to: range.lowerBound)
-        }
-        var remaining = needle[...]
-        for character in haystack where character == remaining.first {
-            remaining.removeFirst()
+        var scores: [SurfaceIdentifier: Int] = [:]
+        for candidate in candidates {
+            let haystack = candidate.text.lowercased()
+            if let range = haystack.range(of: needle) {
+                scores[candidate.id] = 1000 - haystack.distance(from: haystack.startIndex, to: range.lowerBound)
+                continue
+            }
+            var remaining = needle[...]
+            for character in haystack where character == remaining.first {
+                remaining.removeFirst()
+                if remaining.isEmpty {
+                    break
+                }
+            }
             if remaining.isEmpty {
-                return 1
+                scores[candidate.id] = 1
             }
         }
-        return nil
+        return scores
     }
 }
 

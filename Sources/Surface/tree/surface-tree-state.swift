@@ -18,11 +18,12 @@ public extension SurfaceTree {
 
         public init(
             roots: [Node<Item>],
+            collapsed: Swift.Set<SurfaceIdentifier> = [],
             matcher: @escaping Matcher = SurfaceTree.defaultMatcher
         ) throws {
             try Self.validate(roots)
             self.roots = roots
-            self.collapsed = []
+            self.collapsed = collapsed
             self.cursor = nil
             self.query = SurfaceTextInput.State()
             self.isEditingQuery = false
@@ -272,7 +273,11 @@ public extension SurfaceTree {
         ) {
             var built: [Row<Item>] = []
             if isFiltering {
-                for (node, _) in filtered(roots) {
+                let scores = matcher(
+                    query.text,
+                    Self.candidates(in: roots)
+                )
+                for (node, _) in filtered(roots, scores: scores) {
                     appendFiltered(node, depth: 0, into: &built)
                 }
             } else {
@@ -327,14 +332,14 @@ public extension SurfaceTree {
         /// best score (stable for ties), each with its children pruned the same
         /// way unless the node itself matches.
         private func filtered(
-            _ nodes: [Node<Item>]
+            _ nodes: [Node<Item>],
+            scores: [SurfaceIdentifier: Int]
         ) -> [(Node<Item>, Int)] {
-            let text = query.text
             let kept: [(offset: Int, node: Node<Item>, score: Int)] = nodes.enumerated().compactMap { offset, node in
-                if let score = matcher(text, node.searchText) {
+                if let score = scores[node.id] {
                     return (offset, node, score)
                 }
-                let children = filtered(node.children)
+                let children = filtered(node.children, scores: scores)
                 guard let best = children.map(\.1).max() else {
                     return nil
                 }
@@ -345,6 +350,12 @@ public extension SurfaceTree {
             return kept
                 .sorted { $0.score != $1.score ? $0.score > $1.score : $0.offset < $1.offset }
                 .map { ($0.node, $0.score) }
+        }
+
+        private static func candidates(
+            in nodes: [Node<Item>]
+        ) -> [(id: SurfaceIdentifier, text: String)] {
+            nodes.flatMap { [($0.id, $0.searchText)] + candidates(in: $0.children) }
         }
 
         private static func validate(
