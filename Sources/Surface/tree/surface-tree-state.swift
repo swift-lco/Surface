@@ -8,7 +8,13 @@ public extension SurfaceTree {
     {
         public private(set) var roots: [Node<Item>]
         public private(set) var collapsed: Swift.Set<SurfaceIdentifier>
-        public private(set) var cursor: SurfaceIdentifier?
+        public private(set) var cursor: SurfaceIdentifier? {
+            didSet {
+                if cursor != oldValue {
+                    markCurrent()
+                }
+            }
+        }
         public private(set) var query: SurfaceTextInput.State
         /// Whether the filter is being typed.
         public private(set) var isEditingQuery: Bool
@@ -292,10 +298,16 @@ public extension SurfaceTree {
                     : built.first
                 cursor = fallback?.id
             }
-            for index in built.indices {
-                built[index].isCurrent = built[index].id == cursor
-            }
             rows = built
+            markCurrent()
+        }
+
+        /// Flags the cursor's row; every cursor change goes through here, so
+        /// a plain move (`j`, `23j`, `G`) highlights the row it lands on.
+        private mutating func markCurrent() {
+            for index in rows.indices {
+                rows[index].isCurrent = rows[index].id == cursor
+            }
         }
 
         private func append(

@@ -53,6 +53,26 @@ enum TreeStateTests {
             try Expect.equal(state.cursor, "alpha-tests.swift", "at the end")
         }
 
+        Test("the current row follows every cursor move") { _ in
+            var state = try SurfaceTree.State(roots: sample)
+            let current = { (state: SurfaceTree.State<String>) in
+                state.rows.filter(\.isCurrent).map(\.id.rawValue)
+            }
+            try Expect.equal(current(state), ["sources"], "initial")
+            _ = state.apply(.navigate(.vertical(3)), pageRows: 10)
+            try Expect.equal(current(state), ["tests"], "counted move")
+            _ = state.apply(.navigate(.last), pageRows: 10)
+            try Expect.equal(current(state), ["alpha-tests.swift"], "last")
+            _ = state.apply(.navigate(.first), pageRows: 10)
+            try Expect.equal(current(state), ["sources"], "first")
+            _ = state.apply(.expand, pageRows: 10)
+            try Expect.equal(current(state), ["alpha.swift"], "descend")
+            _ = state.apply(.collapse, pageRows: 10)
+            try Expect.equal(current(state), ["sources"], "ascend")
+            state.select("beta.swift")
+            try Expect.equal(current(state), ["beta.swift"], "select")
+        }
+
         Test("filtering keeps paths to matches and ranks them") { _ in
             var state = try SurfaceTree.State(roots: sample)
             _ = state.apply(.navigate(.vertical(1)), pageRows: 10)
