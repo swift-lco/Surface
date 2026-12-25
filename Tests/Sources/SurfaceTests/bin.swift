@@ -4,13 +4,6 @@ import Testing
 @main
 enum SurfaceTestCLI {
     static func main() async {
-        let output = ClosureTestTextOutput { text in
-            FileHandle.standardOutput.write(Data(text.utf8))
-        }
-        let reporter = PlainTextTestReporter(
-            verbose: CommandLine.arguments.contains("--verbose"),
-            output: output
-        )
         let suites = [
             NavigationGrammarTests.suite,
             BindingMapTests.suite,
@@ -26,13 +19,6 @@ enum SurfaceTestCLI {
         #else
         let platformSuites: [TestSuite] = []
         #endif
-        var failed = false
-
-        for suite in suites + platformSuites {
-            let result = await TestRunner.run(suite, sink: reporter)
-            failed = failed || result.isFailure
-        }
-
-        Foundation.exit(failed ? 1 : 0)
+        await TestCLI.run { @Sendable _ in suites + platformSuites }
     }
 }

@@ -1,5 +1,5 @@
 {
-  "originHash" : "bc7d89d2250776ff25b2aa6221dd901269b6f22744939a60235e8fd2238e0a9f",
+  "originHash" : "1d815ec433db88156d5438dcecc35ed17e5dec16258a76da844fc4500af75ff9",
   "pins" : [
     {
       "identity" : "atomos",
@@ -16,7 +16,7 @@
       "location" : "https://github.com/swift-lco/Primitives.git",
       "state" : {
         "branch" : "master",
-        "revision" : "05431e58c105831a155d4a3759309ff1e1e30a88"
+        "revision" : "c31ebf5e78e2bd254c9d678cc08b6edbfce9b8c7"
       }
     },
     {
@@ -34,7 +34,7 @@
       "location" : "https://github.com/swift-tooling/Testing.git",
       "state" : {
         "branch" : "master",
-        "revision" : "46974bc10780857c246586f5eca4a73dd5c21f4d"
+        "revision" : "b5ac60feecb7d1d19210f69393915fa58202a809"
       }
     }
   ],
